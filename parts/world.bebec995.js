@@ -16,7 +16,7 @@ function light(x,y,r){sun.target.position.set(x,y,0);sun.position.set(x-350,y-42
 function go(c,dist,dir){fly={t:performance.now(),d:calm?1:800,a:O.target.clone(),b:c,c:cam.position.clone(),e:c.clone().addScaledVector(dir.normalize(),dist)}}
 const fit=w=>w/2/Math.tan(cam.fov*Math.PI/360)/Math.min(1,cam.aspect),tall=()=>cam.aspect<1;
 let VW=innerWidth,VH=innerHeight;function size(){const d=dock(),o=Math.min(1.18,cam.aspect);VW=innerWidth-d.r;VH=innerHeight-d.b;R.setSize(VW,VH,false);cv.style.width=VW+'px';cv.style.height=VH+'px';cam.aspect=VW/VH;cam.updateProjectionMatrix();const k=o/Math.min(1.18,cam.aspect);if(mode&&Math.abs(k-1)>.01){fly=null;cam.position.sub(O.target).multiplyScalar(k).add(O.target)}dirty=true}addEventListener('resize',size);size();
-const[D,TB,TR,bin]=await Promise.all([load('box.d60255f4.json','json'),load('table.938e6ca5.json','json'),load('trays.2299f05d.json','json'),load('box.4b2b9c68.bin','arrayBuffer')]);
+const[D,TB,TR,bin]=await Promise.all([load('box.d60255f4.json','json'),load('table.938e6ca5.json','json'),load('trays.c5000ef5.json','json'),load('box.4b2b9c68.bin','arrayBuffer')]);
 // ---- 形
 const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.65}),clear=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.38,roughness:.2,depthWrite:false});
 const base={},geos={};
