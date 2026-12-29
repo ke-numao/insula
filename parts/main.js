@@ -1,0 +1,28 @@
+// タブの切り替えと、カード・ボードの一覧、拡大表示
+import {load,say} from './common.js';
+const $=i=>document.getElementById(i),T=['piece','box','cards','boards'],done={};
+async function open(t,push){if(!T.includes(t))t='piece';document.body.dataset.tab=t;say('');for(const x of T)$('p-'+x).hidden=x!==t;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);
+  if(push)history.replaceState(null,'','#'+t);if(done[t])return;done[t]=1;
+  try{if(t==='piece'){say('読み込んでいます');await import('./app.js')}else if(t==='box'){say('箱を読み込んでいます');await import('./box.js')}else await gallery(t)}catch(e){done[t]=0;console.error(e)}}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.t,1)};addEventListener('hashchange',()=>open(location.hash.slice(1)));
+let G;const el=(n,p={},...k)=>{const e=Object.assign(document.createElement(n),p);e.append(...k);return e};
+async function gallery(t){G??=await load('gallery.json','json');
+  const cell=(x,i,l,dir,w,h,sub)=>el('button',{onclick:()=>show(l,i)},el('img',{loading:'lazy',decoding:'async',src:`${dir}/${x.f}.webp`,width:w,height:h,alt:x.t}),x.t+(sub?`　${sub}`:''));
+  if(t==='cards'){const l=G.cards.map(x=>({src:`cards/${x.f}.webp`,t:x.c+'　'+x.t,w:600,h:839}));for(const c of['設計図','個人目標','公開目標']){const g=el('div',{className:'g'});G.cards.forEach((x,i)=>x.c===c&&g.append(cell(x,i,l,'cards',600,839)));$('gc').append(el('h2',{textContent:c+'カード'}),g)}}
+  else{const l=G.boards.map(x=>({src:`boards/${x.f}.webp`,t:x.t,w:x.w,h:x.h})),g=el('div',{className:'g'});G.boards.forEach((x,i)=>g.append(cell(x,i,l,'boards',x.w,x.h,x.s)));$('gb').append(g)}say('')}
+// 拡大表示: 2本指で拡大、なぞって移動、横に払うと次へ
+let L,I,s,x,y,s0,P=new Map,g0,tap=0;const li=$('li');
+const put=()=>{li.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+function fit(){const q=L[I],W=innerWidth,H=innerHeight-150;s0=s=Math.min(W*.96/q.w,H/q.h);x=(W-q.w*s)/2;y=70+(H-q.h*s)/2;put()}
+function show(l,i){L=l;I=(i+l.length)%l.length;const q=L[I];li.src=q.src;li.width=q.w;li.height=q.h;li.alt=q.t;$('lt').textContent=q.t;$('lb').hidden=false;fit()}
+const zoom=(k,cx,cy)=>{const n=Math.min(s0*8,Math.max(s0,s*k));x=cx-(cx-x)*n/s;y=cy-(cy-y)*n/s;s=n;if(s===s0)fit();else put()};
+const mid=()=>{const[a,b]=[...P.values()];return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:{x:a.x,y:a.y}};
+$('lb').onpointerdown=e=>{if(e.target.closest('button'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});g0={...mid(),sx:e.clientX,sy:e.clientY,one:P.size===1};$('lb').setPointerCapture(e.pointerId)};
+$('lb').onpointermove=e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid();if(m.d&&g0.d){x+=m.x-g0.x;y+=m.y-g0.y;zoom(m.d/g0.d,m.x,m.y)}else if(s>s0*1.01){x+=m.x-g0.x;y+=m.y-g0.y;put()}Object.assign(g0,m)};
+$('lb').onpointerup=$('lb').onpointercancel=e=>{if(!P.delete(e.pointerId))return;if(P.size){Object.assign(g0,mid(),{d:0,one:false});return}const dx=e.clientX-g0.sx,dy=e.clientY-g0.sy;
+  if(g0.one&&Math.hypot(dx,dy)<8){const n=Date.now();if(n-tap<320){s>s0*1.05?fit():zoom(3,e.clientX,e.clientY);tap=0}else tap=n}else if(g0.one&&s<=s0*1.01&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))show(L,I+(dx<0?1:-1))};
+$('lb').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY/300),e.clientX,e.clientY)},{passive:false});
+$('lp').onclick=()=>show(L,I-1);$('ln').onclick=()=>show(L,I+1);$('lx2').onclick=()=>$('lb').hidden=true;
+addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')$('lb').hidden=true;if(e.key==='ArrowRight')show(L,I+1);if(e.key==='ArrowLeft')show(L,I-1)});addEventListener('resize',()=>$('lb').hidden||fit());
+open(location.hash.slice(1));
+if('serviceWorker'in navigator)setTimeout(()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active?.postMessage('more')).catch(()=>{}),4000);

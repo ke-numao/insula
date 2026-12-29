@@ -1,8 +1,8 @@
 // Insula 実物コンポーネントのビューアー。単位はmm、Zが上
 import * as T from 'three';
 import {OrbitControls} from './OrbitControls.js';
+import {say,load} from './common.js';
 const $=i=>document.getElementById(i),cv=$('c'),KEY='insula_parts_v1';
-const say=(t,ms)=>{$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>$('msg').hidden=true,ms)};
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new T.Scene;S.background=new T.Color('#6d4a2c');
 const cam=new T.PerspectiveCamera(35,1,5,3000);cam.up.set(0,0,1);
@@ -11,7 +11,7 @@ const sun=new T.DirectionalLight('#fff1d8',2.3);sun.position.set(-170,-210,330);
 const table=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.MeshStandardMaterial({color:'#8a5f3a',roughness:.95}));table.receiveShadow=true;S.add(table);
 const O=new OrbitControls(cam,cv);O.enableDamping=true;O.dampingFactor=.12;O.maxPolarAngle=1.5;O.minDistance=35;O.maxDistance=1100;
 let dirty=true,fly=null;const paint=()=>{dirty=true};O.addEventListener('change',paint);
-function loop(t){requestAnimationFrame(loop);
+function loop(t){requestAnimationFrame(loop);if(document.body.dataset.tab!=='piece')return;
   if(fly){const k=Math.min(1,(t-fly.t0)/fly.d),e=1-(1-k)**3;O.target.lerpVectors(fly.a,fly.b,e);cam.position.lerpVectors(fly.c,fly.e,e);paint();if(k>=1)fly=null}
   O.update();if(dirty){dirty=false;R.render(S,cam)}}
 function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();paint()}addEventListener('resize',size);size();
@@ -19,9 +19,7 @@ function go(target,dist,dir=new T.Vector3(.12,-1,.85)){const e=target.clone().ad
 const fit=w=>w/2/Math.tan(cam.fov*Math.PI/360)/Math.min(1,cam.aspect);
 const home=()=>go(new T.Vector3(0,12,0),fit(cam.aspect<1?300:290));
 
-// 通信が途切れても読み直す。1回目がだめなら、保存済みの控えを通さず取り直す
-async function load(f,kind){let last;for(let i=0;i<5;i++){try{const r=await fetch(i?`${f}?r=${Date.now()}`:f,i?{cache:'no-store'}:{});if(!r.ok)throw new Error(f+' '+r.status);const v=await r[kind]();if(kind==='arrayBuffer'&&v.byteLength<2e6)throw new Error(f+' '+v.byteLength);return v}catch(e){last=e;say(`読み込み直しています（${i+1}回目）`);await new Promise(r=>setTimeout(r,500*2**i))}}throw last}
-let D,bin;try{D=await load('parts.json','json');bin=await load('parts.bin','arrayBuffer')}catch(e){say('読み込めませんでした（'+(e?.message||e)+'）');const b=document.createElement('button');b.textContent='もう一度読み込む';b.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)';b.onclick=async()=>{try{for(const k of await caches.keys())if(k.startsWith('parts-'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope.endsWith('/parts/'))await r.unregister()}catch{}location.reload()};document.body.append(b);throw e}
+const D=await load('parts.json','json'),bin=await load('parts.bin','arrayBuffer');say('');
 const geo={},items=[],by={};
 function shape(k,col){const id=k+col;if(geo[id])return geo[id];const s=D.shapes[k],g=new T.BufferGeometry,p=new Int16Array(bin,s.p,s.n*3),f=new Float32Array(p.length);for(let i=0;i<p.length;i++)f[i]=p[i]/100;
   g.setAttribute('position',new T.BufferAttribute(f,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,s.m,s.n*3),3,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bin,s.x,s.i),1));
@@ -77,4 +75,3 @@ function rows(){const q=$('q').value.trim(),box=$('rows');box.textContent='';con
 $('q').oninput=rows;$('ls').onclick=()=>{$('list').hidden=false;rows()};$('lx').onclick=()=>$('list').hidden=true;addEventListener('keydown',e=>{if(e.key==='Escape')$('list').hidden=true});
 cam.position.set(60,-700,600);O.target.set(0,20,0);home();requestAnimationFrame(loop);say('駒を押すと、近くで見られます',3500);
 window.__v={items,by,cam,project:id=>{const v=by[id].getWorldPosition(new T.Vector3);v.z+=3;v.project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]}};
-if('serviceWorker'in navigator)setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),3000);
