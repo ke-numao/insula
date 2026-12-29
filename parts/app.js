@@ -19,7 +19,9 @@ function go(target,dist,dir=new T.Vector3(.12,-1,.85)){const e=target.clone().ad
 const fit=w=>w/2/Math.tan(cam.fov*Math.PI/360)/Math.min(1,cam.aspect);
 const home=()=>go(new T.Vector3(0,12,0),fit(cam.aspect<1?300:290));
 
-const [D,bin]=await Promise.all([fetch('parts.json').then(r=>r.json()),fetch('parts.bin').then(r=>r.arrayBuffer())]).catch(e=>{say('読み込めませんでした。通信を確かめて、開き直してください');throw e});
+// 通信が途切れても読み直す。1回目がだめなら、保存済みの控えを通さず取り直す
+async function load(f,kind){let last;for(let i=0;i<5;i++){try{const r=await fetch(i?`${f}?r=${Date.now()}`:f,i?{cache:'no-store'}:{});if(!r.ok)throw new Error(f+' '+r.status);const v=await r[kind]();if(kind==='arrayBuffer'&&v.byteLength<2e6)throw new Error(f+' '+v.byteLength);return v}catch(e){last=e;say(`読み込み直しています（${i+1}回目）`);await new Promise(r=>setTimeout(r,500*2**i))}}throw last}
+let D,bin;try{D=await load('parts.json','json');bin=await load('parts.bin','arrayBuffer')}catch(e){say('読み込めませんでした（'+(e?.message||e)+'）');const b=document.createElement('button');b.textContent='もう一度読み込む';b.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)';b.onclick=async()=>{try{for(const k of await caches.keys())if(k.startsWith('parts-'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope.endsWith('/parts/'))await r.unregister()}catch{}location.reload()};document.body.append(b);throw e}
 const geo={},items=[],by={};
 function shape(k,col){const id=k+col;if(geo[id])return geo[id];const s=D.shapes[k],g=new T.BufferGeometry,p=new Int16Array(bin,s.p,s.n*3),f=new Float32Array(p.length);for(let i=0;i<p.length;i++)f[i]=p[i]/100;
   g.setAttribute('position',new T.BufferAttribute(f,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,s.m,s.n*3),3,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bin,s.x,s.i),1));
@@ -75,4 +77,4 @@ function rows(){const q=$('q').value.trim(),box=$('rows');box.textContent='';con
 $('q').oninput=rows;$('ls').onclick=()=>{$('list').hidden=false;rows()};$('lx').onclick=()=>$('list').hidden=true;addEventListener('keydown',e=>{if(e.key==='Escape')$('list').hidden=true});
 cam.position.set(60,-700,600);O.target.set(0,20,0);home();requestAnimationFrame(loop);say('駒を押すと、近くで見られます',3500);
 window.__v={items,by,cam,project:id=>{const v=by[id].getWorldPosition(new T.Vector3);v.z+=3;v.project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]}};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator)setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),3000);
