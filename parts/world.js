@@ -4,10 +4,10 @@ import {OrbitControls} from './OrbitControls.js';
 import {say,load} from './common.js';
 const $=i=>document.getElementById(i),cv=$('cb'),V=(x,y,z)=>new T.Vector3(x,y,z),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.setPixelRatio(Math.min(devicePixelRatio,2));
-const S=new T.Scene;S.background=new T.Color('#6d4a2c');const cam=new T.PerspectiveCamera(35,1,10,7000);cam.up.set(0,0,1);
+const S=new T.Scene;S.background=new T.Color('#6d4a2c');const cam=new T.PerspectiveCamera(35,1,20,14000);cam.up.set(0,0,1);
 S.add(new T.HemisphereLight('#fff6e4','#a07c58',2.3));const sun=new T.DirectionalLight('#fff1d8',2.2);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.normalBias=.8;S.add(sun,sun.target);
-const tb=new T.Mesh(new T.PlaneGeometry(7000,7000),new T.MeshStandardMaterial({color:'#8a5f3a',roughness:.95}));tb.position.z=-.4;tb.receiveShadow=true;S.add(tb);
-const O=new OrbitControls(cam,cv);O.enableDamping=true;O.dampingFactor=.12;O.maxPolarAngle=1.52;O.minDistance=70;O.maxDistance=3200;
+const tb=new T.Mesh(new T.PlaneGeometry(16000,16000),new T.MeshStandardMaterial({color:'#8a5f3a',roughness:.95}));tb.position.z=-.4;tb.receiveShadow=true;S.add(tb);
+const O=new OrbitControls(cam,cv);O.enableDamping=true;O.dampingFactor=.12;O.maxPolarAngle=1.52;O.minDistance=70;O.maxDistance=6500;
 let dirty=true,fly=null,mode='',slow=0,nth=0;O.addEventListener('change',()=>dirty=true);
 const shade=()=>{if(slow<.028||++nth%4===0)R.shadowMap.needsUpdate=true;dirty=true},shadeNow=()=>{R.shadowMap.needsUpdate=true;dirty=true};
 function light(x,y,r){sun.target.position.set(x,y,0);sun.position.set(x-350,y-420,760);Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:50,far:2400});sun.shadow.camera.updateProjectionMatrix();sun.target.updateMatrixWorld();shadeNow()}
@@ -154,7 +154,7 @@ function turn(d){if(!d.l.length)return;keep();const c={f:d.l.pop(),b:d.b,up:true
 function choose(l,old){const L=$('pl');L.textContent='';for(const t of Object.keys(TB.plan)){const left=I.filter(i=>i.t===t&&!lotOf(i)),b=document.createElement('button'),g=document.createElement('img');g.loading='lazy';g.src=face(TB.plan[t])+'.webp';g.width=600;g.height=839;g.alt='';b.append(g,TB.types[t].nm+(left.length?'':'（残りなし）'));b.disabled=!left.length;
     b.onclick=()=>{$('pk').hidden=true;keep();const i=left[0],p=px(l);if(old)sendTray(old);tween(i,at(t,p[0]+LOT[0],p[1]+LOT[1],p[2]+LOT[2]));save();panel()};L.append(b)}$('pk').hidden=false;$('pk').scrollTop=0}
 $('px').onclick=()=>$('pk').hidden=true;
-const views=()=>[['全体',()=>sc.act?go(V(-176,-50,0),fit(tall()?1620:1140),V(0,-.5,1)):go(V(0,tall()?120:105,0),fit(tall()?1330:1130),V(0,-.62,1))],['島',()=>go(V(0,0,8),fit(410),V(.1,-1,.95))],['アクションボード',()=>go(V(A[0],A[1],0),fit(tall()?600:640),V(0,-.45,1))],...sc.seats.map(([c,x,y,q])=>['手元（'+CJ[c]+'）',()=>go(V(sc.act?x+(x<-176?-40:40):x*1.12,y,0),fit(tall()?430:480),V(0,q?.55:-.55,1))]),...(sc.act?[['向こうの席から見た全体',()=>go(V(-176,50,0),fit(tall()?1620:1140),V(0,.5,1))]]:[])];let vi=0;
+const views=()=>[['全体',()=>sc.act?go(V(-176,-50,0),fit(tall()?1400:1140),V(0,-.5,1)):go(V(0,tall()?120:105,0),fit(tall()?1330:1130),V(0,-.62,1))],['島',()=>go(V(0,0,8),fit(410),V(.1,-1,.95))],['アクションボード',()=>go(V(A[0],A[1],0),fit(tall()?600:640),V(0,-.45,1))],...sc.seats.map(([c,x,y,q])=>['手元（'+CJ[c]+'）',()=>go(V(sc.act?x+(x<-176?-40:40):x*1.12,y,0),fit(tall()?430:480),V(0,q?.55:-.55,1))]),...(sc.act?[['向こうの席から見た全体',()=>go(V(-176,50,0),fit(tall()?1400:1140),V(0,.5,1))]]:[])];let vi=0;
 $('tv').onclick=()=>{const v=views();vi=(vi+1)%v.length;v[vi][1]();say(v[vi][0],1300)};
 $('ts').onclick=()=>{style=style==='fine'?'simple':'fine';$('ts').textContent='駒：'+(style==='fine'?'細かい形':'簡単な形');drawPieces()};
 $('tu').onclick=()=>{if(!undo.length)return say('これより前はありません',1500);restore(undo.pop());save();panel()};
