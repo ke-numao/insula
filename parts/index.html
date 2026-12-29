@@ -44,12 +44,15 @@ button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fbf
 #sub{position:fixed;z-index:2;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:50%;transform:translateX(-50%);display:flex;gap:6px}#sub button{min-height:44px;padding:0 16px;border-radius:22px;white-space:nowrap}#sub button[aria-current=true]{background:var(--ac);color:#fff}
 .gal{padding-top:calc(max(10px,env(safe-area-inset-top)) + 116px)}#card{top:calc(max(10px,env(safe-area-inset-top)) + 112px)!important}
 @media(max-width:640px){#tbar{width:calc(100% - 20px);display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#tbar button{grid-column:span 2;padding:0 4px;font-size:14px;min-width:0}#tbar button:nth-child(n+4){grid-column:span 3}#tx{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 108px)}#pl{grid-template-columns:repeat(3,1fr)}}
+#pp button{position:fixed;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);min-width:84px}#pb{left:max(12px,env(safe-area-inset-left))}#pn{right:max(12px,env(safe-area-inset-right))}#pp[hidden]{display:none}
+#gr .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 16px}body[data-tab=case] #bcard{top:calc(max(10px,env(safe-area-inset-top)) + 112px)!important}
+@media(max-width:480px){#bb button{padding:0 4px;font-size:15px;white-space:nowrap}#sub{gap:4px}#sub button{padding:0 11px;font-size:14px}#gr .g{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}}
 </style>
 <script type="importmap">{"imports":{"three":"./three.js"}}</script></head><body>
 <div id="tabs" role="tablist" aria-label="見るもの"><button role="tab" data-t="box">箱</button><button role="tab" data-t="2">2人</button><button role="tab" data-t="4">4人</button><button role="tab" data-t="cards">一覧</button></div>
-<div id="sub" hidden><button data-t="cards">カード</button><button data-t="boards">ボード</button><button data-t="piece">駒</button></div>
+<div id="sub" hidden><button data-t="cards">カード</button><button data-t="boards">ボード</button><button data-t="piece">駒</button><button data-t="case">箱</button><button data-t="rules">説明書</button></div>
 <main><div id="p-piece" hidden><canvas id="c" aria-label="Insulaの駒、タイル、建物の3Dモデル"></canvas>
-<section id="card" aria-live="polite" hidden><h2></h2><p id="i1"></p><p id="i2"></p><button id="x" aria-label="閉じる">✕</button></section>
+<div id="pp" hidden><button id="pb" aria-label="前の駒へ">‹ 前</button><button id="pn" aria-label="次の駒へ">次 ›</button></div><section id="card" aria-live="polite" hidden><h2></h2><p id="i1"></p><p id="i2"></p><button id="x" aria-label="閉じる">✕</button></section>
 
 <nav id="bar"><button id="mv" aria-pressed="false">駒を動かす</button><button id="ls">一覧</button><button id="all">全体</button><button id="rs">並べ直す</button></nav>
 <aside id="list" aria-label="コンポーネントの一覧" hidden><header><input id="q" type="search" placeholder="名前で探す" aria-label="名前で探す"><button id="lx">閉じる</button></header><div id="rows"></div></aside>
@@ -58,7 +61,7 @@ button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fbf
 <div id="tbar" hidden><button id="tv">視点を変える</button><button id="ts">駒：細かい形</button><button id="tr">次のラウンド</button><button id="tu">1つ戻す</button><button id="tm">その他</button></div>
 <div id="tx" hidden><p>いまは<b id="tn"></b>の並びです</p><button id="tn2"></button><button id="tl"></button><button id="t0">最初の並びに戻す</button></div>
 <div id="pk" role="dialog" aria-label="建物を選ぶ" hidden><h2>建物を選ぶ</h2><button id="px">閉じる</button><div id="pl"></div></div></div>
-<div id="p-cards" hidden><div class="gal" id="gc"></div></div><div id="p-boards" hidden><div class="gal" id="gb"></div></div></main>
+<div id="p-cards" hidden><div class="gal" id="gc"></div></div><div id="p-rules" hidden><div class="gal" id="gr"></div></div><div id="p-boards" hidden><div class="gal" id="gb"></div></div></main>
 <div id="msg" role="status">読み込んでいます</div>
 <div id="lb" role="dialog" aria-label="拡大表示" hidden><img id="li" alt=""><p id="lt"></p><button id="lp" aria-label="前へ">‹ 前</button><button id="ln" aria-label="次へ">次 ›</button><button id="lx2">閉じる</button></div>
 <script type="module" src="main.js"></script>

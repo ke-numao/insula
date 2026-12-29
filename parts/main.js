@@ -1,8 +1,8 @@
 // タブの切り替えと、カード・ボードの一覧、拡大表示
 import {load,say} from './common.js';
-const $=i=>document.getElementById(i),W=['box','2','4'],T=[...W,'cards','boards','piece'],done={};
-async function open(t,push){if(!T.includes(t))t='4';document.body.dataset.tab=t;say('');const w=W.includes(t);$('p-world').hidden=!w;for(const x of['cards','boards','piece'])$('p-'+x).hidden=x!==t;$('sub').hidden=w;
-  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===(w?t:'cards'));for(const b of $('sub').children)b.setAttribute('aria-current',b.dataset.t===t);if(push)history.replaceState(null,'','#'+t);
+const $=i=>document.getElementById(i),W=['box','2','4','case'],T=[...W,'cards','boards','piece','rules'],done={};
+async function open(t,push){if(!T.includes(t))t='4';document.body.dataset.tab=t;say('');const w=W.includes(t);$('p-world').hidden=!w;for(const x of['cards','boards','piece','rules'])$('p-'+x).hidden=x!==t;$('sub').hidden=w&&t!=='case';
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===(w&&t!=='case'?t:'cards'));for(const b of $('sub').children)b.setAttribute('aria-current',b.dataset.t===t);if(push)history.replaceState(null,'','#'+t);
   try{if(w){if(!done.w)say('部品を読み込んでいます');const x=await import('./world.js');done.w=1;if(document.body.dataset.tab===t)x.enter(t)}
     else if(!done[t]){done[t]=1;if(t==='piece'){say('読み込んでいます');await import('./app.js')}else await gallery(t)}}catch(e){done[t]=0;console.error(e)}}
 $('sub').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.t,1)};
@@ -11,6 +11,7 @@ let G;const el=(n,p={},...k)=>{const e=Object.assign(document.createElement(n),p
 async function gallery(t){G??=await load('gallery.json','json');
   const cell=(x,i,l,dir,w,h,sub)=>el('button',{onclick:()=>show(l,i)},el('img',{loading:'lazy',decoding:'async',src:`${dir}/${x.f}.webp`,width:w,height:h,alt:x.t}),x.t+(sub?`　${sub}`:''));
   if(t==='cards'){const l=G.cards.map(x=>({src:`cards/${x.f}.webp`,t:x.c+'　'+x.t,w:600,h:839}));for(const c of['設計図','個人目標','公開目標']){const g=el('div',{className:'g'});G.cards.forEach((x,i)=>x.c===c&&g.append(cell(x,i,l,'cards',600,839)));$('gc').append(el('h2',{textContent:c+'カード'}),g)}}
+  else if(t==='rules'){const l=G.rules.map(x=>({src:`rules/${x.f}.webp`,t:x.t,w:x.w,h:x.h})),g=el('div',{className:'g'});G.rules.forEach((x,i)=>g.append(cell(x,i,l,'rules',x.w,x.h)));$('gr').append(el('h2',{textContent:'ルールブック　全24ページ'}),g)}
   else{const l=G.boards.map(x=>({src:`boards/${x.f}.webp`,t:x.t,w:x.w,h:x.h})),g=el('div',{className:'g'});G.boards.forEach((x,i)=>g.append(cell(x,i,l,'boards',x.w,x.h,x.s)));$('gb').append(g)}say('')}
 // 拡大表示: 2本指で拡大、なぞって移動、横に払うと次へ
 let L,I,s,x,y,s0,P=new Map,g0,tap=0;const li=$('li');

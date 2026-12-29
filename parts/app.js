@@ -35,8 +35,12 @@ try{const s=JSON.parse(localStorage.getItem(KEY));for(const k in s||{}){const v=
 // 選んだ駒の名前と寸法
 let sel=null;const glow=mat.clone();glow.emissive=new T.Color('#5a2a08');
 const solo=m=>{for(const x of items)x.visible=!m||x===m;paint()};
-function pick(m){solo(null);if(sel)sel.material=mat;sel=m;$('card').hidden=!m;paint();if(!m)return;m.material=glow;const b=m.userData,s=D.shapes[b.s],d=s.hi.map((v,i)=>v-s.lo[i]);
-  $('card').querySelector('h2').textContent=b.nm;$('i1').textContent=b.cat+'　約'+b.g+' g（ABS）';$('i2').textContent=`幅${d[0].toFixed(1)} × 奥行${d[1].toFixed(1)} × 高さ${d[2].toFixed(1)} mm`}
+function pick(m){solo(null);if(sel)sel.material=mat;sel=m;$('card').hidden=!m;$('pp').hidden=!m||move;paint();if(!m)return;m.material=glow;const b=m.userData,s=D.shapes[b.s],d=s.hi.map((v,i)=>v-s.lo[i]);
+  $('card').querySelector('h2').textContent=b.nm;$('i1').textContent=(move?'':(order.findIndex(x=>x.userData.nm===b.nm)+1)+' / '+order.length+'　')+b.cat+'　約'+b.g+' g（ABS）';$('i2').textContent=`幅${d[0].toFixed(1)} × 奥行${d[1].toFixed(1)} × 高さ${d[2].toFixed(1)} mm`}
+// 前へ・次へは、一覧と同じ並び（同じ名前の駒は1つだけ）
+const order=['タイル','建物','軍旗','駒とマーカー','資源と貨幣'].flatMap(c=>items.filter((m,i)=>m.userData.cat===c&&items.findIndex(x=>x.userData.nm===m.userData.nm)===i));
+const step=d=>{const i=order.findIndex(x=>x.userData.nm===sel?.userData.nm);look(order[(i+d+order.length)%order.length])};$('pb').onclick=()=>step(-1);$('pn').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(document.body.dataset.tab!=='piece'||$('pp').hidden||e.target.matches('input'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 function look(m){pick(m);solo(m);const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3),r=b.getSize(new T.Vector3).length();go(c,Math.max(60,fit(r*1.6)))}
 
 // 駒を動かす
@@ -65,7 +69,7 @@ cv.addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;if(!drag.on&
   if(!drag.on){drag.on=true;pick(drag.m)}aim(e);const p=new T.Vector3;if(!ray.ray.intersectPlane(pl,p))return;p.add(drag.off);const m=drag.m;m.position.set(T.MathUtils.clamp(p.x,-300,300),T.MathUtils.clamp(p.y,-300,300),drag.from.z+9);for(const x of drag.with)x.m.position.copy(m.position).add(x.d);paint()});
 const end=e=>{if(!e.isPrimary)return;const tap=down&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6;if(drag){if(drag.on)drop();drag=null}O.enabled=true;down=null;if(tap){const h=hit(e);h?(move?pick(h.object):look(h.object)):sel&&(pick(null),move||home())}};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-$('mv').onclick=()=>{move=!move;if(items.some(m=>!m.visible)){pick(null);home()}$('mv').setAttribute('aria-pressed',move);say(move?'駒をなぞると動かせます。建物と旗は、タイルの近くで離すと差さります':'',4500)};
+$('mv').onclick=()=>{move=!move;$('pp').hidden=true;if(items.some(m=>!m.visible)){pick(null);home()}$('mv').setAttribute('aria-pressed',move);say(move?'駒をなぞると動かせます。建物と旗は、タイルの近くで離すと差さります':'',4500)};
 $('all').onclick=()=>{pick(null);home()};$('x').onclick=()=>{pick(null);home()};
 $('rs').onclick=()=>{for(const m of items)m.userData.home.decompose(m.position,m.quaternion,m.scale);save();pick(null);home();say('最初の並びに戻しました',1800)};
 // 一覧
