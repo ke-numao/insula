@@ -29,8 +29,8 @@ const art=f=>tex[f]??=(()=>{const t=tl.load(f+'.webp',()=>dirty=true);t.colorSpa
 const pm={},paper=f=>pm[f]??=new T.MeshStandardMaterial({map:art(f),roughness:.8}),edge=new T.MeshStandardMaterial({color:'#e9dcbc',roughness:.9}),dark=new T.MeshStandardMaterial({color:'#4a3520',roughness:.9});
 const cardBack=b=>'cards/'+TB.back[b],face=f=>'cards/'+f;
 // ---- トレイの底の絵と名前。地形タイルの溝は谷の形なので、絵も真ん中で折る
-const trayG={},trayMat=()=>trayMat.m??=new T.MeshStandardMaterial({map:art('trays'),transparent:true,roughness:.85,polygonOffset:true,polygonOffsetFactor:-1});
-const trayGeo=t=>trayG[t]??=(()=>{const P=[],U=[],X=[],N=[],[W,H]=TR.s;for(const[x,y,z,w,h,f,a,b,c,d]of TR.t[t])for(const q of f?[[0,.5],[.5,1]]:[[0,1]]){const o=P.length/3;for(const[i,j]of[[q[0],0],[q[1],0],[q[1],1],[q[0],1]]){const dx=(i-.5)*w;P.push(x+dx,y+(j-.5)*h,z+(f?Math.abs(dx)*.5774:0));U.push((a+i*c)/W,1-(b+(1-j)*d)/H);N.push(f?(q[0]?-.5:.5):0,0,f?.866:1)}X.push(o,o+1,o+2,o,o+2,o+3)}
+const trayG={},trayMat=()=>trayMat.m??=new T.MeshStandardMaterial({map:art('trays'),transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-1});
+const trayGeo=t=>trayG[t]??=(()=>{const P=[],U=[],X=[],N=[],[W,H]=TR.s;for(const[x,y,z,w,h,f,a,b,c,d]of TR.t[t])for(const q of f?[[0,.5],[.5,1]]:[[0,1]]){const o=P.length/3;for(const[i,j]of[[q[0],0],[q[1],0],[q[1],1],[q[0],1]]){const dx=(i-.5)*w;P.push(x+dx,y+(j-.5)*h,z+.12+(f?Math.abs(dx)*.5774:0));U.push((a+i*c)/W,1-(b+(1-j)*d)/H);N.push(f?(q[0]?-.5:.5):0,0,f?.866:1)}X.push(o,o+1,o+2,o,o+2,o+3)}
   const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(X);return g})();
 const trayArt=(t,M)=>{const m=new T.Mesh(trayGeo(t),trayMat());m.matrixAutoUpdate=false;m.matrix.copy(M);m.receiveShadow=true;m.renderOrder=1;return m};
 // ---- 箱
@@ -48,11 +48,12 @@ function buildBox(){const sets={},A=[];for(const b of D.bodies)(sets[b.s+b.col]?
   const m4=new T.Matrix4;boxG.userData.arts=arts;setBox=t=>{now=t;const q={},r=empty&&t>IN?t+GAP:t;for(const g in by)q[g]=pose(g,r);for(const m of A){m.userData.forEach((b,i)=>m.setMatrixAt(i,q[b.g]?m4.multiplyMatrices(q[b.g],b.M):b.M));m.instanceMatrix.needsUpdate=true;m.boundingSphere=null}
     for(const[m,b]of[...arts,...floors]){if(q[b.g])m.matrix.multiplyMatrices(q[b.g],b.M);else m.matrix.copy(b.M);m.matrixWorldNeedsUpdate=true}$('bt').value=t/top()*1000;$('bp').textContent=empty?(t>IN*.5?'トレイを出す':'箱に入れる'):t>END*.5?'広げる':'箱にしまう';play===null?shadeNow():shade()};
   boxG.userData.A=A}
-function only(e){empty=e;for(const m of boxG.userData.A)m.visible=!e||/トレイ|箱の|ふた/.test(m.userData[0].nm);for(const[m]of boxG.userData.arts)m.visible=!e}
-const wide=()=>go(V(tall()?0:15,30,tall()?20:60),fit(tall()?1080:1000),V(.05,-1,1.05)),close=()=>empty&&now<=IN?go(V(0,50,80),fit(tall()?560:720),V(.25,-1,1.15)):go(V(0,0,45),fit(500),V(.45,-1,.85));
+function only(e){empty=e;$('be').textContent=e?'中身を戻す':'底を見る';for(const m of boxG.userData.A)m.visible=!e||/トレイ|箱の|ふた/.test(m.userData[0].nm);for(const[m]of boxG.userData.arts)m.visible=!e}
+const wide=()=>go(V(tall()?0:15,30,tall()?20:60),fit(tall()?1080:1000),V(.05,-1,1.05)),below=()=>go(V(tall()?50:85,-20,20),fit(tall()?830:900),V(0,-.5,1)),close=()=>empty&&now<=IN?go(V(0,50,80),fit(tall()?560:720),V(.25,-1,1.15)):go(V(0,0,45),fit(500),V(.45,-1,.85));
 const nm={buildings:'建物トレイ',tiles:'地形タイルのトレイ',cards:'カードトレイ',base:'箱の身',lid:'箱のふた',board:'共通ボード',rules:'ルールブック',player_red:'プレイヤートレイ（赤）',player_blue:'プレイヤートレイ（青）',player_purple:'プレイヤートレイ（紫）',player_green:'プレイヤートレイ（緑）',resources_a:'資源トレイ',resources_b:'資源トレイ'};
-$('bp').onclick=()=>{panel();const to=now>(empty?IN:END)*.5?-1:1;if(calm){setBox(to>0?(empty?IN:END):0);to>0?close():wide()}else{play=to;if(to<0)wide()}};$('bt').oninput=e=>{play=null;setBox(e.target.value/1000*top())};
-$('ba').onclick=()=>{play=null;panel();now>(empty?IN*.9:END*.9)?close():wide()};
+$('bp').onclick=()=>{panel();const to=now>(empty?IN:END)*.5?-1:1;if(calm){setBox(to>0?(empty?IN:END):0);to>0?close():wide()}else{play=to;if(to<0)empty?below():wide()}};$('bt').oninput=e=>{play=null;setBox(e.target.value/1000*top())};
+$('be').onclick=()=>{play=null;panel();only(!empty);setBox(0);empty?below():wide();say(empty?'中身を外して、底を見せています':'',4500)};
+$('ba').onclick=()=>{play=null;panel();now>(empty?IN*.9:END*.9)?close():empty?below():wide()};
 $('bl').onclick=()=>{play=null;panel();if(now>=top()-.01)go(V(0,0,100),fit(360),V(0,-.02,1));else{if(now>(empty?IN:17.5))setBox(empty?IN:0);go(V(0,210,150),fit(370),V(0,-1,.12))}};
 // ---- 卓上
 const LOT=[0,3,4.2],POLE=[-8,-11.6,5],CJ={red:'赤',blue:'青',purple:'紫',green:'緑'},still=/^(lid|print_|buildings$|player_|resources_)/;
@@ -188,7 +189,7 @@ let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.4,(t-
   if(tw.length){for(const a of tw){const k=Math.min(1,(performance.now()-a.t)/450),e=k*k*(3-2*k),p=a.M.elements,m=a.M.clone().setPosition(a.a[0]+(p[12]-a.a[0])*e,a.a[1]+(p[13]-a.a[1])*e,a.a[2]+(p[14]-a.a[2])*e+Math.sin(k*Math.PI)*40);setM(a.i,k<1?m:a.i.M);a.x=k>=1}tw=tw.filter(a=>!a.x);tw.length?shade():shadeNow()}
   if(fly){const k=Math.min(1,(t-fly.t)/fly.d),e=1-(1-k)**3;O.target.lerpVectors(fly.a,fly.b,e);cam.position.lerpVectors(fly.c,fly.e,e);dirty=true;if(k>=1)fly=null}O.update();if(dirty){dirty=false;R.render(S,cam)}}
 export function enter(m){if(m===mode){dirty=true;return}const first=!mode;mode=m;const bxm=m==='box'||m==='case';play=null;touch.clear();panel();$('tx').hidden=true;boxG.visible=bxm;tabG.visible=!bxm;$('bb').hidden=!bxm;$('tbar').hidden=bxm;table(!bxm);
-  if(bxm){if(!setBox)buildBox();only(m==='case');light(0,0,560);if(first)cam.position.set(100,-1700,1500);if(empty){setBox(IN);close();say('つまみを右まで動かすと、ふたが閉まります',4500)}else{setBox(END);close();say('「広げる」を押すと、中身が出てきます',4500)}
+  if(bxm){if(!setBox)buildBox();only(m==='case');$('be').hidden=m==='case';light(0,0,560);if(first)cam.position.set(100,-1700,1500);if(empty){setBox(IN);close();say('つまみを右まで動かすと、ふたが閉まります',4500)}else{setBox(END);close();say('「広げる」を押すと、中身が出てきます',4500)}
     if(first){cam.position.copy(fly.e);O.target.copy(fly.b);fly=null}}
   else{setTable(m);lab();sc.act?light(-176,0,760):light(0,130,760);if(first)cam.position.set(0,-1500,1900);vi=0;views()[0][1]();say(cont?'前回の続きです。「その他」で最初の並びに戻せます':'駒やカードをつまむと動かせます',4500)}}
 requestAnimationFrame(loop);window.__w={O,cam,px,get I(){return I},get K(){return K},get DK(){return DK},setBox:t=>setBox(t),get END(){return END},views,get undo(){return undo},spot,get round(){return round}};

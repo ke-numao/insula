@@ -26,7 +26,7 @@ button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fbf
 #tabs button{border:0;background:none;color:#f3e2bd;min-height:44px;padding:0 18px;white-space:nowrap}#tabs button[aria-selected=true]{background:#fbf3df;color:var(--ink);font-weight:700}
 #card,#bcard{top:calc(max(10px,env(safe-area-inset-top)) + 64px)!important}
 #bcard{position:fixed;left:max(12px,env(safe-area-inset-left));background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;font-size:14px;pointer-events:none}#bcard b{display:block;font:700 18px/1.3 "Hiragino Mincho ProN","Noto Serif JP",serif}
-#bb{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(620px,calc(100% - 20px));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}#bb input{width:100%;height:44px;accent-color:#f0c462}
+#bb{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(620px,calc(100% - 20px));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:8px;align-items:center}#bb input{width:100%;height:44px;accent-color:#f0c462}
 .gal{position:fixed;inset:0;overflow:auto;background:#efe2c3;padding:calc(max(10px,env(safe-area-inset-top)) + 66px) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .gal h2{font:700 20px/1.3 "Hiragino Mincho ProN","Noto Serif JP",serif;margin:18px 0 8px}.gal h2:first-child{margin-top:4px}
 .gal button{padding:0;border:0;background:none;display:block;width:100%;min-height:0;text-align:center;font-size:14px;line-height:1.4}.gal img{display:block;width:100%;height:auto;margin-bottom:4px;box-shadow:0 2px 8px #3b2a1855}
@@ -35,7 +35,7 @@ button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fbf
 #lb{position:fixed;inset:0;z-index:5;background:#2a1d10f5;overflow:hidden;touch-action:none}#lb img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 #lb button{position:absolute;z-index:1}#lx2{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}#lp{left:12px;bottom:max(14px,env(safe-area-inset-bottom))}#ln{right:12px;bottom:max(14px,env(safe-area-inset-bottom))}
 #lt{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 12px);text-align:center;color:#fbf3df;pointer-events:none;margin:0 90px}
-@media(max-width:480px){#tabs button{padding:0 13px;font-size:15px}#bb{grid-template-columns:1fr 1fr 1fr}#bb input{grid-column:1/-1;grid-row:1}#gc .g{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#gc button{font-size:12px}}
+@media(max-width:480px){#tabs button{padding:0 13px;font-size:15px}#bb{grid-template-columns:repeat(4,auto)}#bb [hidden]{display:none}#bb input{grid-column:1/-1;grid-row:1}#gc .g{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#gc button{font-size:12px}}
 #bcard{pointer-events:auto;max-width:min(330px,calc(100% - 24px))}#bcard div{display:flex;flex-wrap:wrap;gap:6px}#bcard div:not(:empty){margin-top:8px}#bcard button{min-height:44px;padding:0 12px;font-size:15px}
 #tbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;white-space:nowrap}#tbar[hidden],#bb[hidden],#sub[hidden]{display:none!important}
 #tx{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:12px;display:grid;gap:8px}#tx[hidden]{display:none}#tx p{margin:0;font-size:14px}
@@ -59,7 +59,7 @@ body[data-dock=r] #tbar{display:grid;grid-template-columns:repeat(3,1fr);width:m
 #gg{flex:1;overflow:auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 8px;align-content:start;grid-auto-rows:max-content}#gg{align-items:start}#gg button{padding:0!important;border:0;background:none;white-space:normal!important;font-size:12px;line-height:1.35;display:block}#gg img{display:block;width:100%;height:auto;border-radius:5%/3.6%;margin-bottom:3px}
 #gf{padding-top:8px}#gc2{flex:1;font-size:14px;text-align:center;line-height:1.3}@media(max-width:640px){body[data-dock=b] #tx,body[data-dock=b] #msg{bottom:calc(var(--db) + 112px)}}@media(max-width:480px){#gd button{padding:0 9px;font-size:14px}#gc2{font-size:12px}}
 </style>
-<script type="importmap">{"imports":{"three":"./three.08fd7545.js"}}</script><meta name="build" content="8b5fe905"></head><body>
+<script type="importmap">{"imports":{"three":"./three.08fd7545.js"}}</script><meta name="build" content="5c58bad5"></head><body>
 <button id="nv" hidden>新しい版があります。押すと更新します</button>
 <div id="tabs" role="tablist" aria-label="見るもの"><button role="tab" data-t="box">箱</button><button role="tab" data-t="2">2人</button><button role="tab" data-t="4">4人</button><button role="tab" data-t="rules">一覧</button></div>
 <div id="sub" hidden><button data-t="rules">説明書</button><button data-t="case">箱</button><button data-t="boards">ボード</button><button data-t="piece">駒</button><button data-t="cards">カード</button></div>
@@ -69,7 +69,7 @@ body[data-dock=r] #tbar{display:grid;grid-template-columns:repeat(3,1fr);width:m
 <nav id="bar"><button id="mv" aria-pressed="false">駒を動かす</button><button id="ls">一覧</button><button id="all">全体</button><button id="rs">並べ直す</button></nav>
 <aside id="list" aria-label="コンポーネントの一覧" hidden><header><input id="q" type="search" placeholder="名前で探す" aria-label="名前で探す"><button id="lx">閉じる</button></header><div id="rows"></div></aside>
 </div>
-<div id="p-world" hidden><canvas id="cb" aria-label="箱と卓上の3Dモデル"></canvas><section id="bcard" aria-live="polite" hidden><b></b><span></span><div></div></section><div id="bb"><button id="bp">箱にしまう</button><input id="bt" type="range" min="0" max="1000" value="0" aria-label="しまう途中を見る"><button id="bl">ふたの絵</button><button id="ba">全体</button></div>
+<div id="p-world" hidden><canvas id="cb" aria-label="箱と卓上の3Dモデル"></canvas><section id="bcard" aria-live="polite" hidden><b></b><span></span><div></div></section><div id="bb"><button id="bp">箱にしまう</button><input id="bt" type="range" min="0" max="1000" value="0" aria-label="しまう途中を見る"><button id="be">底を見る</button><button id="bl">ふたの絵</button><button id="ba">全体</button></div>
 <div id="tbar" hidden><button id="tv">視点を変える</button><button id="tr">次のラウンド</button><button id="tu">1つ戻す</button><button data-k="rules" aria-pressed="false">ルール</button><button data-k="cards" aria-pressed="false">カード一覧</button><button id="tm">その他</button></div>
 <div id="tx" hidden><p>いまは<b id="tn"></b>の並びです</p><button id="tn2"></button><button id="tf">建物を探す</button><button id="tl"></button><button id="t0">最初の並びに戻す</button></div>
 <div id="pk" role="dialog" aria-label="建物を選ぶ" hidden><h2>建物を選ぶ</h2><button id="px">閉じる</button><div id="pl"></div></div></div>
@@ -78,5 +78,5 @@ body[data-dock=r] #tbar{display:grid;grid-template-columns:repeat(3,1fr);width:m
 <div id="p-cards" hidden><div class="gal" id="gc"></div></div><div id="p-rules" hidden><div class="gal" id="gr"></div></div><div id="p-boards" hidden><div class="gal" id="gb"></div></div></main>
 <div id="msg" role="status">読み込んでいます</div>
 <div id="lb" role="dialog" aria-label="拡大表示" hidden><img id="li" alt=""><p id="lt"></p><button id="lp" aria-label="前へ">‹ 前</button><button id="ln" aria-label="次へ">次 ›</button><button id="lx2">閉じる</button></div>
-<script type="module" src="main.393c2ab2.js"></script>
+<script type="module" src="main.6b455acb.js"></script>
 </body></html>
