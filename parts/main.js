@@ -1,9 +1,11 @@
 // タブの切り替えと、カード・ボードの一覧、拡大表示
 import {load,say} from './common.js';
-const $=i=>document.getElementById(i),T=['piece','box','cards','boards'],done={};
-async function open(t,push){if(!T.includes(t))t='piece';document.body.dataset.tab=t;say('');for(const x of T)$('p-'+x).hidden=x!==t;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);
-  if(push)history.replaceState(null,'','#'+t);if(done[t])return;done[t]=1;
-  try{if(t==='piece'){say('読み込んでいます');await import('./app.js')}else if(t==='box'){say('箱を読み込んでいます');await import('./box.js')}else await gallery(t)}catch(e){done[t]=0;console.error(e)}}
+const $=i=>document.getElementById(i),W=['box','2','4'],T=[...W,'cards','boards','piece'],done={};
+async function open(t,push){if(!T.includes(t))t='4';document.body.dataset.tab=t;say('');const w=W.includes(t);$('p-world').hidden=!w;for(const x of['cards','boards','piece'])$('p-'+x).hidden=x!==t;$('sub').hidden=w;
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===(w?t:'cards'));for(const b of $('sub').children)b.setAttribute('aria-current',b.dataset.t===t);if(push)history.replaceState(null,'','#'+t);
+  try{if(w){if(!done.w)say('部品を読み込んでいます');const x=await import('./world.js');done.w=1;if(document.body.dataset.tab===t)x.enter(t)}
+    else if(!done[t]){done[t]=1;if(t==='piece'){say('読み込んでいます');await import('./app.js')}else await gallery(t)}}catch(e){done[t]=0;console.error(e)}}
+$('sub').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.t,1)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.t,1)};addEventListener('hashchange',()=>open(location.hash.slice(1)));
 let G;const el=(n,p={},...k)=>{const e=Object.assign(document.createElement(n),p);e.append(...k);return e};
 async function gallery(t){G??=await load('gallery.json','json');
@@ -24,5 +26,5 @@ $('lb').onpointerup=$('lb').onpointercancel=e=>{if(!P.delete(e.pointerId))return
 $('lb').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY/300),e.clientX,e.clientY)},{passive:false});
 $('lp').onclick=()=>show(L,I-1);$('ln').onclick=()=>show(L,I+1);$('lx2').onclick=()=>$('lb').hidden=true;
 addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')$('lb').hidden=true;if(e.key==='ArrowRight')show(L,I+1);if(e.key==='ArrowLeft')show(L,I-1)});addEventListener('resize',()=>$('lb').hidden||fit());
-open(location.hash.slice(1));
+window.__show=show;open(location.hash.slice(1));
 if('serviceWorker'in navigator)setTimeout(()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active?.postMessage('more')).catch(()=>{}),4000);
