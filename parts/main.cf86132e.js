@@ -2,7 +2,7 @@
 import {load,say} from './common.2f2e0a1f.js';
 const $=i=>document.getElementById(i),W=['box','2','4','case'],T=[...W,'cards','boards','piece','rules'],done={};
 async function open(t,push){if(!T.includes(t))t='4';document.body.dataset.tab=t;say('');const w=W.includes(t);$('p-world').hidden=!w;for(const x of['cards','boards','piece','rules'])$('p-'+x).hidden=x!==t;$('sub').hidden=w&&t!=='case';
-  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===(w&&t!=='case'?t:'cards'));for(const b of $('sub').children)b.setAttribute('aria-current',b.dataset.t===t);if(push)history.replaceState(null,'','#'+t);
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===(w&&t!=='case'?t:'rules'));for(const b of $('sub').children)b.setAttribute('aria-current',b.dataset.t===t);if(push)history.replaceState(null,'','#'+t);
   try{if(w){if(!done.w)say('部品を読み込んでいます');const x=await import('./world.ffd8d3c3.js');done.w=1;if(document.body.dataset.tab===t)x.enter(t)}
     else if(!done[t]){done[t]=1;if(t==='piece'){say('読み込んでいます');await import('./app.ede8df86.js')}else await gallery(t)}}catch(e){done[t]=0;console.error(e);newer(true)}}
 // 公開されている版が新しければ知らせる。古い部品が読めなかったときは、そのまま開き直す
