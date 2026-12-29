@@ -8,17 +8,17 @@ for f in glob.glob(P+'*.*'):
 N={}
 def out(f,b):
     a,e=f.rsplit('.',1);N[f]=f'{a}.{h(b)}.{e}';open(P+N[f],'wb').write(b)
-for f in('parts.json','box.json','table.json','gallery.json','parts.bin','box.bin','three.js'): out(f,open(S+f,'rb').read())
+for f in('parts.json','box.json','table.json','trays.json','gallery.json','parts.bin','box.bin','three.js'): out(f,open(S+f,'rb').read())
 def js(f):
     s=open(S+f).read()
     for k,v in N.items(): s=re.sub(r"(['\"])(\./)?"+re.escape(k)+r"\1",lambda m:m[1]+(m[2] or '')+v+m[1],s)
     left=[x for x in re.findall(r"from '([^']+)'|import\('([^']+)'\)",s) for x in x if x and x!='three' and not re.search(r'\.[0-9a-f]{8}\.js$',x)]
     assert not left,(f,left); out(f,s.encode())
-for f in('OrbitControls.js','common.js','world.js','app.js','main.js'): js(f)
+for f in('OrbitControls.js','common.js','plates.js','guide.js','world.js','app.js','main.js'): js(f)
 s=open(S+'index.html').read()
 for k in('main.js','three.js'): s,n=re.subn(r'(["\'])(\./)?'+re.escape(k)+r'\1',lambda m:m[1]+(m[2] or '')+N[k]+m[1],s); assert n,k
-F=[N[k] for k in N if not k.startswith(('box','table'))]+['manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']
-M=[N['box.json'],N['table.json'],N['box.bin']]+sorted(d+'/'+f for d in('cards','boards','rules') for f in os.listdir(P+d))
+F=[N[k] for k in N if not k.startswith(('box','table','trays'))]+['manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']
+M=[N['box.json'],N['table.json'],N['trays.json'],N['box.bin'],'trays.webp']+sorted(d+'/'+f for d in('cards','boards','rules') for f in os.listdir(P+d))
 v=h(s.encode()+b''.join(open(P+f,'rb').read() for f in F+M))
 s=s.replace('</head>',f'<meta name="build" content="{v}"></head>',1); assert 'name="build"' in s
 open(P+'index.html','w').write(s)

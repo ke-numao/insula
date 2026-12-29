@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {OrbitControls} from './OrbitControls.js';
 import {say,load} from './common.js';
+import {plate,plateMat} from './plates.js';
 const $=i=>document.getElementById(i),cv=$('c'),KEY='insula_parts_v1';
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new T.Scene;S.background=new T.Color('#6d4a2c');
@@ -25,7 +26,7 @@ function shape(k,col){const id=k+col;if(geo[id])return geo[id];const s=D.shapes[
   g.setAttribute('position',new T.BufferAttribute(f,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,s.m,s.n*3),3,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bin,s.x,s.i),1));
   const ci=new Uint8Array(bin,s.c,s.n),pal=[col,...s.pal].map(c=>new T.Color(c)),c=new Float32Array(s.n*3);ci.forEach((v,i)=>pal[v].toArray(c,i*3));g.setAttribute('color',new T.BufferAttribute(c,3));g.computeBoundingSphere();return geo[id]=g}
 const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.6});
-for(const b of D.bodies){const m=new T.Mesh(shape(b.s,b.col),mat);m.castShadow=m.receiveShadow=true;m.userData=b;b.home=new T.Matrix4().fromArray(b.m);b.home.decompose(m.position,m.quaternion,m.scale);S.add(m);items.push(m);by[b.id]=m}
+for(const b of D.bodies){const m=new T.Mesh(shape(b.s,b.col),mat);m.castShadow=m.receiveShadow=true;m.userData=b;b.home=new T.Matrix4().fromArray(b.m);b.home.decompose(m.position,m.quaternion,m.scale);if(b.cat==='建物'&&b.nm!=='聖なる山'){const p=new T.Mesh(plate(b.nm),plateMat);p.castShadow=p.receiveShadow=true;m.add(p)}S.add(m);items.push(m);by[b.id]=m}
 const tiles=items.filter(m=>m.userData.cat==='タイル');
 const UP=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),FLAT=new T.Quaternion;
 const LOT=new T.Vector3(0,3,4.2),POLE=new T.Vector3(-8,-11.6,5); // タイルの上で、建物と旗が差さる位置
