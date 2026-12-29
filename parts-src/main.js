@@ -4,7 +4,10 @@ const $=i=>document.getElementById(i),W=['box','2','4','case'],T=[...W,'cards','
 async function open(t,push){if(!T.includes(t))t='4';document.body.dataset.tab=t;say('');const w=W.includes(t);$('p-world').hidden=!w;for(const x of['cards','boards','piece','rules'])$('p-'+x).hidden=x!==t;$('sub').hidden=w&&t!=='case';
   for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===(w&&t!=='case'?t:'cards'));for(const b of $('sub').children)b.setAttribute('aria-current',b.dataset.t===t);if(push)history.replaceState(null,'','#'+t);
   try{if(w){if(!done.w)say('部品を読み込んでいます');const x=await import('./world.js');done.w=1;if(document.body.dataset.tab===t)x.enter(t)}
-    else if(!done[t]){done[t]=1;if(t==='piece'){say('読み込んでいます');await import('./app.js')}else await gallery(t)}}catch(e){done[t]=0;console.error(e)}}
+    else if(!done[t]){done[t]=1;if(t==='piece'){say('読み込んでいます');await import('./app.js')}else await gallery(t)}}catch(e){done[t]=0;console.error(e);newer(true)}}
+// 公開されている版が新しければ知らせる。古い部品が読めなかったときは、そのまま開き直す
+async function newer(go){try{const h=await(await fetch('./?r='+Date.now(),{cache:'no-store'})).text(),v=h.match(/name="build" content="(\w+)"/)?.[1];if(!v||v===document.querySelector('meta[name=build]')?.content)return;if(go)return location.reload();$('nv').hidden=false}catch{}}
+$('nv').onclick=()=>location.reload();document.addEventListener('visibilitychange',()=>document.hidden||newer());
 $('sub').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.t,1)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.t,1)};addEventListener('hashchange',()=>open(location.hash.slice(1)));
 let G;const el=(n,p={},...k)=>{const e=Object.assign(document.createElement(n),p);e.append(...k);return e};
