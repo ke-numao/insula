@@ -1490,7 +1490,7 @@ window.SYM_=(o,x,y)=>{const C='#f6e7c1';
   for(let i=0;i<4;i++){const a=Math.PI*(.75+i*.3);for(const sg of[-1,1]){const aa=Math.PI/2+sg*(Math.PI/2-a+Math.PI/2)-Math.PI/2;}
    for(const sg of[-1,1]){const ang=Math.PI/2+sg*(.7+i*.62),px=x+Math.cos(ang)*4.2,py=y+Math.sin(ang)*4.2;g+=`<ellipse cx="${f1(px)}" cy="${f1(py)}" rx="1.7" ry=".75" fill="${C}" transform="rotate(${f1(ang*180/Math.PI+70*sg)} ${f1(px)} ${f1(py)})"/>`}}return g}
  if(o==1){let g=`<circle cx="${f1(x)}" cy="${f1(y)}" r="2.2" fill="${C}"/>`;for(let i=0;i<8;i++){const a=Math.PI*2*i/8;g+=`<line x1="${f1(x+Math.cos(a)*3.1)}" y1="${f1(y+Math.sin(a)*3.1)}" x2="${f1(x+Math.cos(a)*4.6)}" y2="${f1(y+Math.sin(a)*4.6)}" stroke="${C}" stroke-width=".9" stroke-linecap="round"/>`}return g}
- if(o==2)return `<path d="M${f1(x)} ${f1(y+5)}V${f1(y-4.5)}M${f1(x-3.2)} ${f1(y-4)}V${f1(y-1)}Q${f1(x-3.2)} ${f1(y+.8)} ${f1(x)} ${f1(y+.8)}Q${f1(x+3.2)} ${f1(y+.8)} ${f1(x+3.2)} ${f1(y-1)}V${f1(y-4)}" fill="none" stroke="${C}" stroke-width=".95" stroke-linecap="round"/><path d="M${f1(x-3.2)} ${f1(y-5.4)}l-.9 1.6h1.8zM${f1(x)} ${f1(y-5.9)}l-.9 1.6h1.8zM${f1(x+3.2)} ${f1(y-5.4)}l-.9 1.6h1.8z" fill="${C}"/>`;
+ if(o==2)return `<path transform="translate(${f1(x)} ${f1(y)})" d="M-4.6 1.8L-3.4 -0.1L-1.7 -1.7L-0.4 -2.3L0.2 -3.6L1.3 -2.3L2.7 -1.5L3.7 -0.3L4.9 0.2L4.8 0.9L3.4 1.2L1.9 0.8L1.3 2.1L0.5 0.5L-1.1 0.8L-2.5 2.1L-2.7 3.5L-3.7 2.6L-5.0 2.9Z" fill="${C}" stroke="${C}" stroke-width=".4" stroke-linejoin="round"/>`;
  return `<path d="M${f1(x+1.5)} ${f1(y-4.4)}A4.6 4.6 0 1 0 ${f1(x+1.5)} ${f1(y+4.4)}A3.6 3.6 0 1 1 ${f1(x+1.5)} ${f1(y-4.4)}Z" fill="${C}"/><circle cx="${f1(x+2.8)}" cy="${f1(y-1.5)}" r=".7" fill="${C}"/>`};
 window.sacerLabel=(x,y)=>`<g transform="translate(${f1(x)} ${f1(y)})"><path d="M-31 -6H31L27 0L31 6H-31L-27 0Z" fill="#f1e3bf" stroke="${FI}" stroke-width=".9"/><path d="M-31 -6l-5 3l2.5 3l-2.5 3.5h5M31 -6l5 3l-2.5 3l2.5 3.5h-5" fill="#e3cf9f" stroke="${FI}" stroke-width=".8"/><text y="2.7" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-size="7.5" letter-spacing="1.5" fill="${FI}">MONS · SACER</text></g>`;
 /* ===== 外箱の絵(タイトル画面と遊び方の裏面): 記録した4人戦の終盤を、ゲームの盤面描画でその場で描く ===== */
@@ -2238,5 +2238,27 @@ function scoreCharts(){const sc=S.p.map((_,i)=>score(S,i)),n=S.p.length;
  b.onclick=()=>{SND=!SND;try{localStorage.setItem('insula_snd',SND?'1':'0')}catch(e){}upd();if(SND)sfx('coin')};lv.closest('label').insertAdjacentElement('afterend',b)})();
 </script>
 
+<script id="partslink">
+/* ===== コンポーネントを見る: いまの状況を書き出し、実物の駒で並べたページに映す ===== */
+(()=>{const PARTS='https://ke-numao.github.io/insula/parts/',here=location.hostname=='ke-numao.github.io'||/^(localhost|127\.)/.test(location.hostname);
+ // 相手の手札と個人目標は、枚数だけを書き出す
+ const now=()=>{if(!S||!S.started)return null;const solo=!multi(),mine=i=>solo&&i==V&&(ON||S.human[i]);
+  return {v:1,n:S.n,round:S.round,first:S.first,turn:S.turn,over:!!S.over,setup:!!S.setup,names:S.p.map((_,i)=>who(i)),t:S.t.join(''),own:S.own,bld:S.bld,used:S.used,used2:S.used2||{},acc:S.acc,open:S.open,bounty:S.bounty,deck:S.deck.length,pgdeck:S.pgdeck.length,goals:S.goals,
+   p:S.p.map((p,i)=>({w:p.w,s:p.s,f:p.f,c:p.c,vp:p.vp,gvp:p.gvp,pvp:p.pvp,workers:p.workers,left:p.left,mil:p.mil,raids:p.raids,capt:p.capt,bpn:p.bpn,act:p.act,beg:p.beg,pu:p.pu,hand:mine(i)?p.hand:p.hand.length,pg:mine(i)||S.over?p.pg:p.pg.length}))}};
+ let fr=null,last='';
+ const out=()=>{if(!here)return;const s=now(),j=s?JSON.stringify(s):'';if(j==last)return;last=j;try{j?localStorage.setItem('insula_now',j):localStorage.removeItem('insula_now')}catch(e){}if(fr&&s){fr.contentWindow.postMessage({insulaNow:s},location.origin);cap()}};
+ const cap=()=>{const e=document.getElementById('kptx');if(e)e.textContent=S&&S.started?(S.over?'ゲーム終了':'第'+S.round+'ラウンド'):'コンポーネント'};
+ const _r=render;render=function(){const x=_r.apply(this,arguments);out();return x};
+ function openParts(){const s=now();
+  if(!here){const h=s?'#now='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';window.open(PARTS+h,'_blank','noopener');return}
+  last='';out();const d=document.createElement('div');d.id='kp';d.innerHTML='<div class="kph"><b id="kptx"></b><button class="btn pri" id="kpx">ゲームに戻る</button></div><iframe title="コンポーネント" src="parts/'+(s?'#now':'')+'"></iframe>';
+  document.body.appendChild(d);fr=d.querySelector('iframe');cap();d.querySelector('#kpx').onclick=()=>{fr=null;d.remove()}}
+ addEventListener('keydown',e=>{if(e.key=='Escape'&&fr)document.getElementById('kpx').click()});
+ const st=document.createElement('style');st.textContent='#kp{position:fixed;inset:0;z-index:9999;background:#b98a5a;display:flex;flex-direction:column}.kph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:#3b2a18;color:#fbf3df}.kph .btn{min-height:44px}#kp .kph b{font-size:16px}.tb.kpt{grid-column:1/-1}#kp iframe{flex:1;border:0;width:100%;min-height:0}.leg.kpb{left:auto;right:8px}@media(max-width:599px){.leg.kpb::before{content:"駒";font:700 14px var(--body)}}@media(max-width:899px) and (max-height:740px) and (orientation:portrait){.leg.kpb::before{content:"駒";font:700 14px var(--body)}}';document.head.appendChild(st);
+ const mk=(c,t)=>{const b=document.createElement('button');b.className=c;b.type='button';b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();const m=document.getElementById('menu');if(m)m.hidden=true;openParts()});return b};
+ document.getElementById('catalog').insertAdjacentElement('afterend',mk('btn mb','コンポーネントを見る'));
+ const lg=document.querySelector('.mapsec .leg');if(lg)lg.insertAdjacentElement('afterend',mk('leg kpb','コンポーネントを見る'));
+ const _t=titleScreen,add=()=>{const t=document.getElementById('tbtn');if(t&&!t.querySelector('.kpt'))t.appendChild(mk('tb kpt','コンポーネントを見る'))};titleScreen=function(){const x=_t.apply(this,arguments);add();return x};add();out()})();
+</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body></html>

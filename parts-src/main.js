@@ -1,7 +1,10 @@
 // タブの切り替えと、カード・ボードの一覧、拡大表示
 import {load,say} from './common.js';
-const $=i=>document.getElementById(i),W=['box','2','4','case'],T=[...W,'cards','boards','piece','rules'],done={};
-async function open(t,push){if(!T.includes(t))t='box';document.body.dataset.tab=t;say('');const w=W.includes(t);$('p-world').hidden=!w;for(const x of['cards','boards','piece','rules'])$('p-'+x).hidden=x!==t;$('sub').hidden=w&&t!=='case';
+const $=i=>document.getElementById(i),W=['now','box','2','4','case'],T=[...W,'cards','boards','piece','rules'],done={};
+import {read} from './now.js';
+// 遊んでいるゲームがあるときだけ「対局」を出す
+const live=()=>{const s=read();$('tabs').firstElementChild.hidden=!s;return!!s};
+async function open(t,push){if(t.startsWith('now'))t='now';if(!live()&&t==='now'||!T.includes(t))t='box';document.body.dataset.tab=t;say('');const w=W.includes(t);$('p-world').hidden=!w;for(const x of['cards','boards','piece','rules'])$('p-'+x).hidden=x!==t;$('sub').hidden=w&&t!=='case';
   for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===(w&&t!=='case'?t:'rules'));for(const b of $('sub').children)b.setAttribute('aria-current',b.dataset.t===t);if(push)history.replaceState(null,'','#'+t);
   try{if(w){if(!done.w)say('部品を読み込んでいます');const x=await import('./world.js');done.w=1;if(document.body.dataset.tab===t)x.enter(t)}
     else if(!done[t]){done[t]=1;if(t==='piece'){say('読み込んでいます');await import('./app.js')}else await gallery(t)}}catch(e){done[t]=0;console.error(e);newer(true)}}

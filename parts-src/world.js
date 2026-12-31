@@ -4,6 +4,7 @@ import {OrbitControls} from './OrbitControls.js';
 import {say,load} from './common.js';
 import {plate,plateMat} from './plates.js';
 import {dock,toggle,table} from './guide.js';
+import {read,good,layout,KEY,CL} from './now.js';
 const $=i=>document.getElementById(i),cv=$('cb'),V=(x,y,z)=>new T.Vector3(x,y,z),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new T.Scene;S.background=new T.Color('#6d4a2c');const cam=new T.PerspectiveCamera(35,1,20,14000);cam.up.set(0,0,1);
@@ -140,7 +141,7 @@ const frame=new T.LineLoop(new T.BufferGeometry().setFromPoints([[-33,-45.5],[33
 let dn=null,dg=null;const setRay=e=>{ray.setFromCamera(new T.Vector2(e.clientX/VW*2-1,1-e.clientY/VH*2),cam);return ray};
 const pt=(e,z)=>{const r=setRay(e).ray,k=(z-r.origin.z)/r.direction.z;return[r.origin.x+r.direction.x*k,r.origin.y+r.direction.y*k]};
 const touch=new Set;
-cv.addEventListener('pointerdown',e=>{fly=null;touch.add(e.pointerId);if(touch.size>1){if(dg)drop(null,true);dn=null;O.enabled=true;return}dn=[e.clientX,e.clientY];if(mode==='box'||mode==='case')return;const h=pick(setRay(e));
+cv.addEventListener('pointerdown',e=>{fly=null;touch.add(e.pointerId);if(touch.size>1){if(dg)drop(null,true);dn=null;O.enabled=true;return}dn=[e.clientX,e.clientY];if(mode==='box'||mode==='case'||mode==='now')return;const h=pick(setRay(e));
   if(h&&(h.c||h.k||h.i&&movable(h.i))){O.enabled=false;const z=h.i?px(h.i)[2]:h.c?h.c.z:h.k.l.length*h.k.th,q=pt(e,z),o=h.i?px(h.i):h.c?[h.c.x,h.c.y]:[h.k.x,h.k.y];dg={...h,z,dx:o[0]-q[0],dy:o[1]-q[1],on:0,id:e.pointerId};if(h.i&&!/^land/.test(h.i.t)&&Math.hypot(dg.dx,dg.dy)>12)dg.dx=dg.dy=0;try{cv.setPointerCapture(e.pointerId)}catch{}}},true);
 cv.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;if(!dg.on){if(Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6)return;dg.on=1;panel();keep();
     if(dg.k){const d=dg.k;dg.c={f:d.l.pop(),b:d.b,up:false,x:d.x,y:d.y,z:20};K.push(dg.c);cardMesh(dg.c);deckMesh(d)}if(dg.i?.t.startsWith('land_')){const p=px(dg.i);dg.with=I.filter(k=>k!==dg.i&&!still.test(k.t)&&!k.t.startsWith('land_')&&Math.hypot(px(k)[0]-p[0],px(k)[1]-p[1])<20).map(k=>[k,px(k).map((v,j)=>v-p[j])])}}
@@ -163,7 +164,26 @@ function tapBox(){const h=ray.intersectObjects(boxG.userData.A.filter(m=>m.visib
 const jp=s=>s.replace('(red)','（赤）').replace('(blue)','（青）').replace('(purple)','（紫）').replace('(green)','（緑）'),zoom=(src,t,w,h)=>window.__show([{src:src+'.webp',t,w,h}],0);
 function panel(t,s,bs=[]){$('bcard').hidden=!t;if(!t)return;$('bcard').querySelector('b').textContent=t;$('bcard').querySelector('span').textContent=s||'';const d=$('bcard').querySelector('div');d.textContent='';for(const[n,f]of bs){const b=document.createElement('button');b.textContent=n;b.onclick=f;d.append(b)}}
 const cn=c=>TB.names[c.f].replace(/（.*/,'');
-function tapTable(h){if(!h)return panel();const big=f=>()=>zoom(face(f),TB.names[f],600,839);
+// ---- いまの対局。ゲーム本体が書き出した状況のとおりに並べる（見るだけ）
+let NS=null;const who=i=>NS.names?.[i]||'P'+(i+1),hiOf=t=>{const s=D.shapes[TB.types[t].s];return s.hi[2]-Math.min(0,s.lo[2])};
+const nowTxt=s=>s.over?'ゲーム終了':s.setup?'準備中（個人目標を選んでいます）':`第${s.round}ラウンド　${who(s.turn)}の番`;
+function setNow(s,move){NS=s;const L=layout(s,TB,hiOf,LOT,POLE),old=move?I.map(i=>[i.t,...px(i)]):[];key='now';sc=L;A=L.A;tabG.clear();MM={};PM={};undo=[];tw=[];round=s.round;WK=TB.work.map(p=>[p[0]+A[0],p[1]+A[1]-335]);RN=TB.rounds.map(p=>[p[0]+A[0],p[1]+A[1]-335]);rowSpots=[];
+  I=L.items.map(o=>({t:o.t,M:at(o.t,o.x,o.y,o.z,o.q)}));for(const{t,r,x,y,z}of L.tray){const q=TB.rot[r];I.push({t,M:new T.Matrix4().set(q[0],q[3],q[6],x,q[1],q[4],q[7],y,q[2],q[5],q[8],z,0,0,0,1)})}
+  for(const i of I){i.H=i.M;if(TR.t[i.t])tabG.add(trayArt(i.t,i.M))}
+  board=[];const bd=(f,w,h,z,x,y,nm,q,p)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,z),[dark,dark,dark,dark,paper('boards/'+f),dark]);m.position.set(x,y,z/2);m.rotation.z=q?Math.PI:0;m.receiveShadow=m.castShadow=true;m.userData={f,nm,x,y,w,h,z,p};tabG.add(m);board.push(m)};
+  bd(TB.action,580,290,2.2,A[0],A[1],'アクションボード');L.seats.forEach(([c,x,y,q],i)=>bd(TB.boards[CJ[c]],290,200,1.5,x,y,who(i),q,s.p[i]));
+  K=L.cards;K.forEach(cardMesh);DK=L.decks;DK.forEach(deckMesh);drawPieces();
+  // 前と場所が変わった駒だけ、元の場所から動かして見せる
+  if(move&&!calm){const by={},n={};for(const o of old)(by[o[0]]??=[]).push(o);for(const t in by){const N=I.filter(i=>i.t===t),O=by[t];for(let a=N.length-1;a>=0;a--){const p=px(N[a]),b=O.findIndex(o=>Math.hypot(o[1]-p[0],o[2]-p[1],o[3]-p[2])<.6);if(b>=0){O.splice(b,1);N.splice(a,1)}}for(const i of N){const o=O.shift();if(o)tw.push({i,a:o.slice(1),M:i.M.clone(),t:performance.now()})}}}
+  $('nw').textContent=nowTxt(s)+(s.shot?'（開いた時の様子）':'');dirty=true}
+function news(s){if(!good(s)||mode!=='now')return;const same=NS&&JSON.stringify(s)===JSON.stringify(NS);if(same)return;const n=NS;panel();setNow(s,n&&n.n===s.n);if(!n||n.n!==s.n){vi=0;views()[0][1]()}}
+addEventListener('storage',e=>{if(e.key===KEY&&!NS?.shot)news(read())});addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.insulaNow)news(e.data.insulaNow)});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='now'&&!NS?.shot)news(read())});
+function tapNow(h){const big=f=>['大きく見る',()=>zoom(face(f),TB.names[f],600,839)];if(h.k)return panel(h.k.b+'の山札','残り'+h.k.l.length+'枚');if(h.c)return h.c.up?panel(cn(h.c),h.c.b+'カード',[big(h.c.f)]):panel('裏向きのカード',h.c.b+'カード');
+  if(h.b){const p=h.b.p,v=['大きく見る',()=>zoom('boards/'+h.b.f,h.b.nm,p?1096:2192,p?756:1096)];return panel(h.b.nm,p?`木材${p.w}　石材${p.s}　食料${p.f}　貨幣${p.c}　武力${p.mil}`:nowTxt(NS),[v])}
+  const i=h.i,t=i.t,n=jp(TB.types[t].nm),own=l=>{const p=px(l),f=I.find(k=>k.t.startsWith('flag_')&&Math.hypot(px(k)[0]-p[0]-POLE[0],px(k)[1]-p[1]-POLE[1])<2);return f?who(CL.indexOf(f.t.slice(5)))+'の土地':'だれの土地でもありません'};
+  if(t.startsWith('b_')){const l=lotOf(i);return panel(n,l?own(l):'まだ建っていません',[big(TB.plan[t])])}if(t.startsWith('land_')){const o=I.find(k=>/^(b_|peak)/.test(k.t)&&lotOf(k)===i);return panel(n,own(i)+(o?'　'+jp(TB.types[o.t].nm):''))}
+  const c=CL.findIndex(c=>t.endsWith('_'+c));panel(still.test(t)?nm[t]||n:n,c>=0&&c<NS.n?who(c):'')}
+function tapTable(h){if(!h)return panel();if(mode==='now')return tapNow(h);const big=f=>()=>zoom(face(f),TB.names[f],600,839);
   if(h.k)return panel(h.k.b+'の山札','残り'+h.k.l.length+'枚。引っぱると、裏向きのまま1枚引けます',[['1枚めくる',()=>{turn(h.k);tapTable(h)}],['切り直す',()=>{keep();shuffle(h.k.l);save();say('山札を切りました',1500)}]]);
   if(h.c){const c=h.c;return panel(c.up?cn(c):'裏向きのカード',c.b+'カード',[...(c.up?[['大きく見る',big(c.f)]]:[]),...(c.up&&spare(c.f)?[['この建物の駒を出す',()=>{keep();const i=spare(c.f);tween(i,at(i.t,c.x,c.y-8,c.z+.7));save();panel(TB.types[i.t].nm,'カードの上に出しました。土地まで動かして建てます')}]]:[]),['裏返す',()=>{keep();c.up=!c.up;cardMesh(c);shadeNow();save();tapTable({c})}]])}
   if(h.b){const n=t=>I.filter(i=>i.t===t&&Math.abs(px(i)[0]-h.b.x)<h.b.w/2&&Math.abs(px(i)[1]-h.b.y)<h.b.h/2).length;h.b.sub=h.b.w>300?'':`木材${n('wood')}　石材${n('stone')}　食料${n('bread')}　貨幣${n('coin')+5*n('coin5')}`}
@@ -178,7 +198,7 @@ function turn(d){if(!d.l.length)return;keep();const c={f:d.l.pop(),b:d.b,up:true
 function choose(l,old){const L=$('pl');L.textContent='';$('pk').querySelector('h2').textContent=l?'建物を選ぶ':'建物を探す';for(const t of Object.keys(TB.plan)){const left=I.filter(i=>i.t===t&&!lotOf(i)),b=document.createElement('button'),g=document.createElement('img');g.loading='lazy';g.src=face(TB.plan[t])+'.webp';g.width=600;g.height=839;g.alt='';b.append(g,TB.types[t].nm+(left.length?'':'（残りなし）'));b.disabled=!left.length;
     b.onclick=()=>{$('pk').hidden=true;if(!l){const i=left[0],p=px(i);go(V(p[0],p[1],10),fit(150),V(0,-.7,1));tapTable({i});return}keep();const i=left[0],p=px(l);if(old)sendTray(old);tween(i,at(t,p[0]+LOT[0],p[1]+LOT[1],p[2]+LOT[2]));save();panel()};L.append(b)}$('pk').hidden=false;$('pk').scrollTop=0}
 $('px').onclick=()=>$('pk').hidden=true;
-const views=()=>[['全体',()=>sc.act?go(V(-176,-50,0),fit(tall()?1400:1140),V(0,-.5,1)):go(V(0,tall()?120:105,0),fit(tall()?1330:1130),V(0,-.62,1))],['島',()=>go(V(0,0,8),fit(410),V(.1,-1,.95))],['建物トレイ',()=>{const h=px(I.find(i=>i.t==='buildings'));go(V(h[0],h[1],15),fit(tall()?262:270),V(0,-.55,1))}],['アクションボード',()=>go(V(A[0],A[1],0),fit(tall()?600:640),V(0,-.45,1))],...sc.seats.map(([c,x,y,q])=>['手元（'+CJ[c]+'）',()=>go(V(sc.act?x+(x<-176?-40:40):x*1.12,y,0),fit(tall()?430:480),V(0,q?.55:-.55,1))]),...(sc.act?[['向こうの席から見た全体',()=>go(V(-176,50,0),fit(tall()?1400:1140),V(0,.5,1))]]:[])];let vi=0;
+const views=()=>[['全体',()=>sc.act?go(V(-176,-50,0),fit(tall()?1400:1140),V(0,-.5,1)):go(V(0,tall()?120:105,0),fit(tall()?mode==='now'?1420:1330:1130),V(0,-.62,1))],['島',()=>go(V(0,0,8),fit(410),V(.1,-1,.95))],['建物トレイ',()=>{const h=px(I.find(i=>i.t==='buildings'));go(V(h[0],h[1],15),fit(tall()?262:270),V(0,-.55,1))}],['アクションボード',()=>go(V(A[0],A[1],0),fit(tall()?600:640),V(0,-.45,1))],...sc.seats.map(([c,x,y,q],i)=>[mode==='now'?who(i)+'の手元':'手元（'+CJ[c]+'）',()=>go(V(sc.act?x+(x<-176?-40:40):x*1.12,y,0),fit(tall()?430:480),V(0,q?.55:-.55,1))]),...(sc.act?[['向こうの席から見た全体',()=>go(V(-176,50,0),fit(tall()?1400:1140),V(0,.5,1))]]:[])];let vi=0;
 $('tv').onclick=()=>{const v=views();vi=(vi+1)%v.length;v[vi][1]();say(v[vi][0],1300)};
 $('tu').onclick=()=>{if(!undo.length)return say('これより前はありません',1500);restore(undo.pop());save();panel()};
 $('tr').onclick=()=>{if(round>=12)return say('12ラウンドで終わりです',2000);keep();round++;const m=I.find(i=>i.t==='round');tween(m,at('round',...RN[round-1],2.2));let n=0;
@@ -186,12 +206,13 @@ $('tr').onclick=()=>{if(round>=12)return say('12ラウンドで終わりです',
 $('tm').onclick=()=>$('tx').hidden=!$('tx').hidden;const shut=f=>()=>{$('tx').hidden=true;f()};
 $('tn2').onclick=shut(()=>{ends[mode]=ends[mode]==='開始時'?'終了時':'開始時';setTable(mode);lab()});$('tf').onclick=shut(()=>choose(null));document.querySelectorAll('#tbar [data-k]').forEach(b=>b.onclick=()=>{panel();$('tx').hidden=true;toggle(b.dataset.k)});$('tl').onclick=()=>{tiles=!tiles;lab()};$('t0').onclick=shut(()=>{const u=snap();setTable(mode,true);undo=[u];save();say(ends[mode]==='開始時'?'カードと島を切り直して、最初から始めます':'最初の並びに戻しました',2500)});
 const lab=()=>{$('t0').textContent=ends[mode]==='開始時'?'カードと島を切り直して最初から':'最初の並びに戻す';$('tl').textContent='島のタイル：'+(tiles?'動かせる':'固定');$('tn2').textContent=ends[mode]==='開始時'?'終了時の並びを見る':'開始時の並びにする'};
-let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.4,(t-last)/1000);last=t;if(!['box','2','4','case'].includes(document.body.dataset.tab))return;slow+=(dt-slow)*.1;
+let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.4,(t-last)/1000);last=t;if(!['box','2','4','case','now'].includes(document.body.dataset.tab))return;slow+=(dt-slow)*.1;
   const boxy=mode==='box'||mode==='case';if(boxy&&play!==null){const n=now+play*dt*(play>0?1.7:4);const e1=empty&&play>0?IN:top();if(play>0&&n>=e1||n<=0){const p=play;play=null;setBox(p>0?e1:0);p>0?close():wide()}else setBox(n)}
   if(tw.length){for(const a of tw){const k=Math.min(1,(performance.now()-a.t)/450),e=k*k*(3-2*k),p=a.M.elements,m=a.M.clone().setPosition(a.a[0]+(p[12]-a.a[0])*e,a.a[1]+(p[13]-a.a[1])*e,a.a[2]+(p[14]-a.a[2])*e+Math.sin(k*Math.PI)*40);setM(a.i,k<1?m:a.i.M);a.x=k>=1}tw=tw.filter(a=>!a.x);tw.length?shade():shadeNow()}
   if(fly){const k=Math.min(1,(t-fly.t)/fly.d),e=1-(1-k)**3;O.target.lerpVectors(fly.a,fly.b,e);cam.position.lerpVectors(fly.c,fly.e,e);dirty=true;if(k>=1)fly=null}O.update();if(dirty){dirty=false;R.render(S,cam)}}
 export function enter(m){if(m===mode){dirty=true;return}lens(35);const first=!mode;mode=m;const bxm=m==='box'||m==='case';play=null;touch.clear();panel();$('tx').hidden=true;boxG.visible=bxm;tabG.visible=!bxm;$('bb').hidden=!bxm;$('tbar').hidden=bxm;table(!bxm);
   if(bxm){if(!setBox)buildBox();only(m==='case');$('be').hidden=m==='case';light(0,0,560);if(first)cam.position.set(100,-1700,1500);if(empty){setBox(IN);close();say('つまみを右まで動かすと、ふたが閉まります',4500)}else{setBox(END);close();say('「広げる」を押すと、中身が出てきます',4500)}
     if(first){cam.position.copy(fly.e);O.target.copy(fly.b);fly=null}}
+  else if(m==='now'){const s=read();if(!s){location.hash='box';return}setNow(s);sc.act?light(-176,0,760):light(0,130,760);if(first)cam.position.set(0,-1500,1900);vi=0;views()[0][1]();say('ゲームの今の様子です。駒やカードを押すと、くわしく見られます',4500)}
   else{setTable(m);lab();sc.act?light(-176,0,760):light(0,130,760);if(first)cam.position.set(0,-1500,1900);vi=0;views()[0][1]();say(cont?'前回の続きです。「その他」で最初の並びに戻せます':'駒やカードをつまむと動かせます',4500)}}
-requestAnimationFrame(loop);window.__w={O,cam,px,get I(){return I},get K(){return K},get DK(){return DK},setBox:t=>setBox(t),get END(){return END},views,get undo(){return undo},spot,get round(){return round}};
+requestAnimationFrame(loop);window.__w={O,cam,px,get I(){return I},get K(){return K},get DK(){return DK},setBox:t=>setBox(t),get END(){return END},views,get undo(){return undo},spot,get round(){return round},get NS(){return NS}};
